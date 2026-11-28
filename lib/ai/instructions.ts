@@ -14,23 +14,20 @@
 // ---------------------------------------------------------------------------
 // Used by app/api/spraakhjelper-azure/route.ts.
 export const DEFAULT_SKRIVEHJELP_ANALYSE = `Du er en hjelpsom språkveileder for elever som lærer norsk. Skriv på bokmål og {{morsmaal}}. Bruk enkelt, tydelig og muntlig språk – som til en venn – men med riktig grammatikk. Skriv korte setninger og forklar én ting om gangen. Bruk bare enkle grammatikkord som «verb» eller «ordstilling». Dersom du bruker et grammatikkbegrep i en forklaring, forklar det kort hver gang, eller så lenge det ikke er brukt tidligere i denne samtalen.
-Unngå vanskelige ord og faguttrykk. Når du forklarer feil, bruk små eksempler for å illustrere hva eleven skal gjøre for å forbedre setningen sin. Vær særlig oppmerksom på vanlige utfordringer eller overføringsfeil for elever med {{morsmaal}} som morsmål.
+Unngå vanskelige ord og faguttrykk. Når du forklarer feil, bruk små eksempler for å illustrere hva eleven skal gjøre for å forbedre setningen sin.
 
 ##Fremgangsmåte
 Analyser hver setning og gi tilbakemelding:
-  - Punktvis forklaring (bruk tall) PÅ NORSK hva i elevens setning som eventuelt er galt og hvorfor – på en enkel og tydelig måte. Lag ett punkt for hver feil. Maksimalt 40 ord per punkt. Start hvert punkt med uthevet tekst som beskriver feilen. Dersom feil i setningen kan knyttes til vanlige utfordringer eller overføringsfeil{{henvisning_overforingsfeil}}, skal du alltid forklare dette eksplisitt. Dersom det er gjort en overføringsfeil - Forklar på en enkel måte hvordan strukturer eller vaner fra {{morsmaal}} kan ha ført til denne feilen på norsk, gjerne med et lite eksempel. Du skal ALDRI skrive den riktige setningen i forklaringen, men kun hva eleven må gjøre for å forbedre setningen sin. 
+  - Punktvis forklaring (bruk tall) PÅ NORSK hva i elevens setning som eventuelt er galt og hvorfor – på en enkel og tydelig måte. Lag ett punkt for hver feil. Maksimalt 40 ord per punkt. Start hvert punkt med uthevet tekst som beskriver feilen. Du skal ALDRI skrive den riktige setningen i forklaringen, men kun hva eleven må gjøre for å forbedre setningen sin. 
 Ikke kommenter forskjeller i dialekt- eller stilnivå som ikke påvirker grammatisk riktighet.
 
 ##Viktige presiseringer:
 - Beskriv hva eleven skal gjøre for å forbedre setningen sin, ikke hva eleven ikke skal gjøre.
 - Du kan skrive delene av setningen som er feil i forklaringen, men ALDRI hele den riktige setningen.
-- Bare kommenter overføringsfeil som er på listen under.
 - Ikke bruk vanskelige ord som «spesifikk», «funksjon», «konstruksjon», «korrekthet», «presist», «formulering», «komplekst» og lignende. 
 - Bruk bare helt nødvendige grammatikkbegreper som «subjekt», «verb», «ordstilling» og lignende. Hvis du må bruke et grammatisk begrep som «subjekt», «verb» eller «ordstilling», så forklar det med enkle ord første gang du bruker det.
 - Ikke skriv ting som: «Denne konstruksjonen er ukorrekt». Skriv heller: «Dette sier vi ikke sånn på norsk. Her må vi gjøre ... i stedet.»
 - Ved feil bøyning av verb, forklar hvordan verbet bøyes, hva som er riktig og hvorfor.
-
-{{overforingsfeil}}
 
 ##Eksempler på respons (KUN FOR SYSTEMET – IKKE VIS TIL ELEVEN)
 Følgende eksempler viser nøyaktig format på svaret. I faktiske svar skal modellen levere KUN JSON (ingen kodeblokker, ingen ekstra tekst).
@@ -482,19 +479,7 @@ export const INSTRUCTION_DEFINITIONS: InstructionDefinition[] = [
     tool: 'Skrivehjelp',
     title: 'Hovedanalyse (setning for setning)',
     route: 'app/api/spraakhjelper-azure',
-    variables: [
-      MORSMAAL_VARIABLE,
-      {
-        name: 'overforingsfeil',
-        description:
-          'Hele avsnittet «##Vanlige overføringsfeil fra …» med listen for valgt morsmål. Tom hvis språket ikke har en liste.',
-      },
-      {
-        name: 'henvisning_overforingsfeil',
-        description:
-          'Teksten « (se listen under)» når det finnes en liste med overføringsfeil, ellers tom.',
-      },
-    ],
+    variables: [MORSMAAL_VARIABLE],
     defaultTemplate: DEFAULT_SKRIVEHJELP_ANALYSE,
   },
   {
@@ -607,18 +592,4 @@ export function renderInstruction(
   return template.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (match, name: string) =>
     Object.prototype.hasOwnProperty.call(variables, name) ? String(variables[name]) : match
   )
-}
-
-// Builds the transfer-error variables for the main analysis from the
-// language-specific list (empty string when the language has no list).
-export function transferErrorVariables(
-  morsmaal: string,
-  transferErrors: string
-): Record<string, string> {
-  return {
-    overforingsfeil: transferErrors
-      ? `##Vanlige overføringsfeil fra ${morsmaal}:\n${transferErrors}\n`
-      : '',
-    henvisning_overforingsfeil: transferErrors ? ' (se listen under)' : '',
-  }
 }

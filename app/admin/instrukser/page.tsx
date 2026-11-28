@@ -4,17 +4,11 @@ import { VERKTOY_FARGE, VERKTOY_KANT } from '@/components/landing/verktoy-farger
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdminPage } from '@/lib/auth/require-admin-page'
-import { TRANSFER_ERRORS } from '@/lib/ai/transfer-errors'
 import { INSTRUCTION_DEFINITIONS, LEVEL_SPECS } from '@/lib/ai/instructions'
 import { InstructionVersions, type InstructionVersion } from './instruction-versions'
 
 // Admin pages always show the current versions from the database.
 export const dynamic = 'force-dynamic'
-
-// Build a readable dump of the transfer-error lists, keyed by language value.
-const transferErrorsText = Object.entries(TRANSFER_ERRORS)
-  .map(([key, value]) => `[${key}]\n${value}`)
-  .join('\n\n')
 
 // Build a readable dump of the 7 word-order difficulty levels.
 const levelSpecsText = Object.entries(LEVEL_SPECS)
@@ -50,13 +44,7 @@ const TOOLS: ToolGroup[] = [
     image: '/images/verktoy/skrivehjelp.webp',
     description:
       'Systeminstrukser bak skrivehjelpen: hovedanalyse, setningsdeling, setningssjekk og sammendrag.',
-    references: [
-      {
-        title: 'Overføringsfeil per språk',
-        description: 'Listen som settes inn som {{overforingsfeil}} i hovedanalysen (kun visning)',
-        content: transferErrorsText,
-      },
-    ],
+    references: [],
   },
   {
     tool: 'Grammatikkøving',
