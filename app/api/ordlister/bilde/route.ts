@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { checkRateLimit } from '@/lib/api-helpers'
-import { generateImage, ImageGenerationError, isImageModelConfigured } from '@/lib/ai/google-image'
+import { generateImage, ImageGenerationError, imageModelName, isImageModelConfigured } from '@/lib/ai/google-image'
+import { logAiUsage } from '@/lib/ai/usage'
+import { claimImage, getImageQuota, IMAGE_LIMIT_PER_DAY } from '@/lib/ordlister/image-quota'
 import { requireTeacher } from '@/lib/ordlister/require-teacher'
 
 // Draws one picture for a word in a teacher's list.
@@ -17,9 +19,10 @@ const schema = z.object({
   motif: z.string().trim().min(1).max(400),
 })
 
-// Lets the editor tell the teacher whether pictures can be made at all.
+// Lets the editor tell the teacher whether pictures can be made at all, and
+// how many more they can make today (see lib/ordlister/image-quota.ts).
 export async function GET() {
-  return NextResponse.json({ available: isImageModelConfigured() })
+  return NextResponse.json({ available: isImageModelConfigured(), quota: await getImageQuota() })
 }
 
 export async function POST(req: Request) {
@@ -30,6 +33,18 @@ export async function POST(req: Request) {
 
   try {
     const { word, theme, context, motif } = schema.parse(await req.json())
+    if (!isImageModelConfigured()) {
+      return NextResponse.json({ error: 'Ingen bildemodell er satt opp ennå.' }, { status: 503 })
+    }
+    if (!(await claimImage())) {
+      return NextResponse.json(
+        {
+          error: `Du har laget ${IMAGE_LIMIT_PER_DAY} bilder det siste døgnet. Prøv igjen senere.`,
+          code: 'image_limit',
+        },
+        { status: 429 }
+      )
+    }
     // Same style prompt as the built-in «Lær ord» pictures (see
     // «Slik lages ordbildene»), so teachers' pictures match the set.
     const prompt = [
@@ -43,6 +58,7 @@ export async function POST(req: Request) {
       .join(' ')
 
     const image = await generateImage(prompt)
+    void logAiUsage({ tool: 'laer-ord-bilde', provider: 'gemini', model: imageModelName(), kind: 'bilde', units: 1 })
     return new NextResponse(new Uint8Array(image.data), {
       headers: { 'Content-Type': image.mimeType, 'Cache-Control': 'no-store' },
     })

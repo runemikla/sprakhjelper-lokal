@@ -28,7 +28,8 @@ const securityHeaders = [
   },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()'
+    // The microphone is allowed for Språkhjelp itself (Snakkebot), not for embedded pages.
+    value: 'camera=(), microphone=(self), geolocation=(), interest-cohort=()'
   },
   // CSP - Content Security Policy for XSS protection
   {
@@ -64,6 +65,15 @@ const nextConfig: NextConfig = {
         pathname: '/laer-ord/img/**',
       },
     ],
+  },
+  // The admin pages moved under /admin (with a sidebar menu) in November 2026.
+  async redirects() {
+    return [
+      { source: '/innstillinger', destination: '/admin', permanent: false },
+      { source: '/instrukser', destination: '/admin/instrukser', permanent: false },
+      { source: '/sprakmodell', destination: '/admin/sprakmodell', permanent: false },
+      { source: '/stemmer', destination: '/admin/stemmer', permanent: false },
+    ];
   },
   async headers() {
     return [

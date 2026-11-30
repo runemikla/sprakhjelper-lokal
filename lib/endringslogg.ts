@@ -24,8 +24,48 @@ export interface Endringsoppforing {
 
 export const ENDRINGSLOGG: Endringsoppforing[] = [
   {
+    dato: '2026-11-28',
+    endringer: [
+      { type: 'nytt', tekst: 'Snakkebot: administrator kan laste opp ferdige snakkeboter som JSON-filer, mange på én gang. Hver fil blir en ny snakkebot med egen kode. Før opplastingen ser du hvilke filer som er i orden og hva som er feil i de andre. Siden har en eksempelfil som viser formatet.' },
+      { type: 'nytt', tekst: 'Snakkebot: «Last ned som JSON» på redigeringssiden lagrer snakkeboten som en fil, som kan brukes som mal eller lastes opp igjen.' },
+    ],
+  },
+  {
+    dato: '2026-11-27',
+    endringer: [
+      { type: 'forbedret', tekst: 'Admin → Instrukser: hvert verktøy har sin egen farge (samme som på verktøykortene), så det er lett å se hvilke instrukser som hører til Skrivehjelp, Grammatikkøving og Lytteøving. Knappene øverst hopper rett til verktøyet.' },
+      { type: 'nytt', tekst: 'Admin → Stemmer: skriv inn din egen setning og hør hvordan stemmene sier den. Er feltet tomt, sier stemmen «Hei! Velkommen til Språkhjelp!».' },
+      { type: 'nytt', tekst: 'Admin → Stemmer: gi stemmene egne navn. Lærerne ser navnet når de velger stemme i Lytteøving, Lær ord og Snakkebot.' },
+      { type: 'nytt', tekst: 'Admin: et merke ved «Admin» i toppmenyen og ved «Brukere» i adminmenyen viser hvor mange nye brukere som har kommet til. Merket forsvinner når du åpner Brukere, og de nye brukerne er merket «Ny» i listen.' },
+    ],
+  },
+  {
+    dato: '2026-11-26',
+    endringer: [
+      { type: 'nytt', tekst: 'Admin har fått sin egen side med meny til venstre. Lenken «Admin» i toppmenyen tar deg dit, og der ligger Forbruk, Brukere, Språkmodell, Instrukser og Stemmer. De gamle adressene sender deg videre.' },
+      { type: 'nytt', tekst: 'Admin → Forbruk: hvor mange KI-kall og tokens hvert verktøy bruker, per dag og per modell, med anslått kostnad og en liste over de siste kallene. Bilder, opplesing og tale til tekst telles også. Ingen elevtekst lagres, bare tall.' },
+      { type: 'nytt', tekst: 'Admin → Brukere: alle som har konto, med rolle, grupper og når de sist logget inn. Administrator kan gjøre en bruker til elev, lærer eller admin.' },
+      { type: 'rettet', tekst: 'En bruker kan ikke lenger endre sin egen rolle. Bare administratorer kan endre roller.' },
+      { type: 'nytt', tekst: 'Admin → Brukere: administrator kan slette en bruker. Før du sletter, ser du hva som forsvinner sammen med kontoen (ordlister, grupper, snakkeboter, lytteøvinger). Administratorer og din egen konto kan ikke slettes.' },
+      { type: 'forbedret', tekst: 'Admin → Forbruk viser kostnaden i kroner.' },
+      { type: 'nytt', tekst: 'Lær ord: «Lag nytt bilde». Når du redigerer en ordliste og trykker på bildeknappen ved et ord, ser du bildet i større format og kan be om et nytt. Bare bildet lages på nytt; setning, oversettelse og lyd blir som før. Det gamle bildet erstattes.' },
+      { type: 'nytt', tekst: 'Lær ord: hver lærer kan lage inntil 40 bilder per døgn. Du ser hvor mange du har igjen der innholdet lages. Når grensen er nådd, får ordene lyd, setning og oversettelse som vanlig, og bildene kan lages senere med «Lag det som mangler».' },
+      { type: 'nytt', tekst: 'Snakkebot: samlinger. Administrator kan sette sammen flere snakkeboter til én øving, for eksempel «Kundeveiledning» med ulike kunder. Hver snakkebot beholder sin egen instruks og stemme. Eleven ser ett kort, leser hva øvingen går ut på og hva hen skal øve på, og velger hvem hen vil snakke med, eller trykker «Tilfeldig». Samlingen deles med grupper eller med en egen kode, akkurat som en snakkebot.' },
+      { type: 'forbedret', tekst: 'Snakkebot: en samtale varer nå i høyst 5 minutter. Tiden som er igjen, står øverst i samtalen. Når tiden er ute, svarer snakkeboten på det siste eleven sa og sier ha det. Er mikrofonen på uten at noe blir sagt i 10 sekunder, stopper samtalen og mikrofonen slås av. Eleven kan da fortsette eller starte en ny samtale.' },
+      { type: 'forbedret', tekst: 'Snakkebot: svarene leses opp raskere. Opplesingen starter allerede etter første setning, mens resten av svaret skrives. Under mikrofonen står det bare ett ord om hva som skjer (Lytter, Tenker, Snakker, Din tur).' },
+    ],
+  },
+  {
+    dato: '2026-11-25',
+    endringer: [
+      { type: 'nytt', tekst: 'Stemmer: administrator har fått en ny side under Innstillinger med alle de norske stemmene fra Google (Chirp 3 HD og de andre typene). Du kan filtrere på type og kjønn, høre lydprøven «Hei! Velkommen til Språkhjelp!» og velge hvilke stemmer lærerne kan bruke i Lytteøving, ordlistene i Lær ord og Snakkebot. Innhold som allerede er laget, beholder stemmen sin.' },
+    ],
+  },
+  {
     dato: '2026-11-24',
     endringer: [
+      { type: 'nytt', tekst: 'Snakkebot: elevene kan snakke norsk med en KI i stedet for å skrive. Administrator lager snakkeboter med en instruks (for eksempel kafé, legetime eller jobbintervju), velger nivå og stemme, og deler dem med grupper eller med en kode. Lærere ser alle snakkebotene og koden de kan gi elevene. Svaret leses opp automatisk med samme stemmer som i Lytteøving. I automatisk talemodus åpner mikrofonen seg selv, og svaret sendes når eleven tar en pause. I manuell modus trykker eleven for å snakke og for å sende. Under Innstillinger kan eleven velge pause før sending, talehastighet og å skjule meldingene. Samtalen og lydopptaket lagres ikke.' },
+      { type: 'forbedret', tekst: 'Personvern: all opplesing (lytteøvinger og ordlister i Lær ord) lages nå hos Google i EU. Teksten som skal leses opp, sendes ikke lenger ut av Europa.' },
       { type: 'forbedret', tekst: 'Grammatikkøving: oppgavene i «Øv på feilene dine» ser nå ut som Skrivehjelp, med «Din setning» øverst, læreren til høyre, og fremdriftslinje og Forrige/Neste nederst. Boksen har fast høyde, så den hopper ikke mellom oppgavene eller når du får svar. Du kan også gå tilbake til forrige oppgave.' },
       { type: 'forbedret', tekst: 'Skrivehjelp: den grafiske visningen av feiltypene i sammendraget er enklere. Den viser bare én fargestolpe med fordelingen av alle feilene (staving, substantiv, verb osv.). Den detaljerte visningen har fått de samme fargene ved hver feiltype, så det er lett å se hvilken gruppe feilen hører til.' },
       { type: 'forbedret', tekst: 'Forsiden er enklere for dem som ikke er logget inn: nederst er det bare én stor «Logg inn»-knapp på midten.' },

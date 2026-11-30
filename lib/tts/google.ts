@@ -1,7 +1,16 @@
+import { logAiUsage, type UsageTool } from '@/lib/ai/usage'
 import { TextToSpeechError } from './errors'
 import { getServiceAccountToken } from './google-auth'
+import { googleNameOf } from './voices'
 
-const DEFAULT_ENDPOINT = 'https://texttospeech.googleapis.com'
+// The EU endpoint keeps the text and the audio inside Europe. Set
+// GOOGLE_TTS_ENDPOINT to use another endpoint.
+const DEFAULT_ENDPOINT = 'https://eu-texttospeech.googleapis.com'
+
+/** The Cloud Text-to-Speech endpoint, without a trailing slash. */
+export function googleTtsEndpoint(): string {
+  return (process.env.GOOGLE_TTS_ENDPOINT?.trim() || DEFAULT_ENDPOINT).replace(/\/+$/, '')
+}
 const DEFAULT_VOICE = 'nb-NO-Chirp3-HD-Leda'
 
 /**
@@ -12,9 +21,12 @@ const DEFAULT_VOICE = 'nb-NO-Chirp3-HD-Leda'
 export async function googleTextToSpeech(
   text: string,
   speakingRate: number,
-  // Chirp 3 HD voice name such as «Erinome». Without it, GOOGLE_TTS_VOICE
-  // or the default voice is used.
-  voice?: string
+  // Voice id (see lib/tts/voices.ts): a Chirp 3 HD name such as «Erinome»,
+  // or a full Google name such as «nb-NO-Wavenet-A». Without it,
+  // GOOGLE_TTS_VOICE or the default voice is used.
+  voice?: string,
+  // Which tool asked, for the «Forbruk» admin page. Not logged without it.
+  tool?: UsageTool
 ): Promise<Buffer> {
   const accessToken = await getServiceAccountToken()
   const apiKey = process.env.GOOGLE_TTS_API_KEY
@@ -24,12 +36,9 @@ export async function googleTextToSpeech(
     )
   }
 
-  const endpoint = (process.env.GOOGLE_TTS_ENDPOINT || DEFAULT_ENDPOINT).replace(
-    /\/+$/,
-    ''
-  )
+  const endpoint = googleTtsEndpoint()
   const voiceName = voice
-    ? `nb-NO-Chirp3-HD-${voice}`
+    ? googleNameOf(voice)
     : process.env.GOOGLE_TTS_VOICE || DEFAULT_VOICE
   // Voice names look like "nb-NO-Chirp3-HD-Leda"; the first two parts are the language.
   const languageCode = voiceName.split('-').slice(0, 2).join('-')
@@ -76,5 +85,6 @@ export async function googleTextToSpeech(
     throw new Error('Empty audio response from Google TTS')
   }
 
+  if (tool) void logAiUsage({ tool, provider: 'google', model: voiceName, kind: 'lyd', units: text.length })
   return Buffer.from(data.audioContent, 'base64')
 }

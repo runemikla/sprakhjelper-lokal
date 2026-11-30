@@ -8,6 +8,7 @@
 //                     generateContent format of the 2.5/3.1 TTS models;
 //                     falls back to gemini-2.5-flash-preview-tts on 404.
 
+import { logGeminiUsage, type UsageTool } from '@/lib/ai/usage'
 import { TextToSpeechError } from './errors'
 import { DEFAULT_GEMINI_VOICE, isGeminiVoice } from './gemini-voices'
 
@@ -46,13 +47,15 @@ function pcmToWav(pcm: Buffer, sampleRate = SAMPLE_RATE): Buffer {
 
 const FALLBACK_MODEL = 'gemini-2.5-flash-preview-tts'
 
-async function request(model: string, apiKey: string, text: string, voiceName: string) {
+const DEFAULT_STYLE = 'Say slowly and clearly, in Norwegian Bokmål'
+
+async function request(model: string, apiKey: string, text: string, voiceName: string, style: string) {
   return fetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({
       // The older TTS models take a short style instruction before the text.
-      contents: [{ parts: [{ text: `Say slowly and clearly, in Norwegian Bokmål: ${text}` }] }],
+      contents: [{ parts: [{ text: `${style}: ${text}` }] }],
       generationConfig: {
         responseModalities: ['AUDIO'],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
@@ -62,16 +65,25 @@ async function request(model: string, apiKey: string, text: string, voiceName: s
 }
 
 /** Reads Norwegian text aloud and returns a WAV file. */
-export async function geminiTextToSpeech(text: string, voice: string = DEFAULT_GEMINI_VOICE): Promise<Buffer> {
+export async function geminiTextToSpeech(
+  text: string,
+  voice: string = DEFAULT_GEMINI_VOICE,
+  // Short English style instruction read before the text, without a colon.
+  style: string = DEFAULT_STYLE,
+  // Which tool asked, for the «Forbruk» admin page. Not logged without it.
+  tool?: UsageTool
+): Promise<Buffer> {
   const { apiKey, model } = config()
   if (!apiKey) {
     throw new TextToSpeechError('Gemini-lyd er ikke satt opp (GEMINI_API_KEY mangler).', 503)
   }
   const voiceName = isGeminiVoice(voice) ? voice : DEFAULT_GEMINI_VOICE
 
-  let response = await request(model, apiKey, text, voiceName)
+  let usedModel = model
+  let response = await request(model, apiKey, text, voiceName, style)
   if (response.status === 404 && model !== FALLBACK_MODEL) {
-    response = await request(FALLBACK_MODEL, apiKey, text, voiceName)
+    usedModel = FALLBACK_MODEL
+    response = await request(FALLBACK_MODEL, apiKey, text, voiceName, style)
   }
 
   if (!response.ok) {
@@ -83,6 +95,7 @@ export async function geminiTextToSpeech(text: string, voice: string = DEFAULT_G
   }
 
   const payload = await response.json()
+  if (tool) logGeminiUsage(tool, usedModel, payload.usageMetadata, { kind: 'lyd', units: text.length })
   const parts = (payload.candidates?.[0]?.content?.parts ?? []) as {
     inlineData?: { data?: string; mimeType?: string }
   }[]
