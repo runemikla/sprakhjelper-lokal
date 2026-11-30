@@ -41,9 +41,10 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { Navbar } from '@/components/landing/navbar'
 import { badgeText, newUsersLabel, useNewUsersCount } from '@/lib/admin/use-new-users'
 
-// The admin area, built on the shadcnblocks «Dashboard 5» layout: a sidebar
+// The admin area, under the same VLFK banner as the rest of the site, built on the shadcnblocks «Dashboard 5» layout: a sidebar
 // with one link per admin page, and the page in an inset panel. New admin
 // pages go in ADMIN_NAV and under app/admin/.
 
@@ -76,25 +77,6 @@ export const ADMIN_NAV: { title: string; items: NavItem[] }[] = [
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
-}
-
-function SidebarLogo() {
-  return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton size="lg" asChild tooltip="Språkhjelp admin">
-          <Link href="/admin">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/icon-192.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg" />
-            <span className="flex flex-col gap-0.5 leading-none">
-              <span className="font-semibold">Språkhjelp</span>
-              <span className="text-xs text-vlfk-ink-muted">Admin</span>
-            </span>
-          </Link>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  )
 }
 
 function NavUser({ email }: { email: string }) {
@@ -145,11 +127,12 @@ function AdminSidebar({ email, newUsers }: { email: string; newUsers: number }) 
   const pathname = usePathname()
   const { isMobile, setOpenMobile } = useSidebar()
   return (
-    <Sidebar variant="inset" collapsible="icon">
+    // Starts below the VLFK banner (h-16) instead of at the top of the window.
+    <Sidebar variant="inset" collapsible="icon" className="top-16 h-[calc(100svh-4rem)]">
       <SidebarHeader>
-        <div className="flex items-center gap-2 group-data-[collapsible=icon]:flex-col">
-          <SidebarLogo />
-          <SidebarTrigger className="ml-auto hidden md:inline-flex group-data-[collapsible=icon]:ml-0" />
+        {/* Only the fold button: the VLFK banner above already says where you are. */}
+        <div className="flex justify-end group-data-[collapsible=icon]:justify-center">
+          <SidebarTrigger className="hidden md:inline-flex" />
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -241,7 +224,8 @@ export function AdminShell({ email, children }: { email: string; children: React
   const newUsers = isActive(pathname, USERS_HREF) ? 0 : fetched
   return (
     <TooltipProvider>
-      <SidebarProvider className="bg-sidebar">
+      <Navbar userEmail={email || null} isAdmin />
+      <SidebarProvider className="bg-sidebar pt-16">
         <a
           href="#admin-main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-vlfk-ink"
@@ -249,7 +233,7 @@ export function AdminShell({ email, children }: { email: string; children: React
           Hopp til innholdet
         </a>
         <AdminSidebar email={email} newUsers={newUsers} />
-        <div className="h-svh w-full min-w-0 overflow-hidden md:p-2">
+        <div className="h-[calc(100svh-4rem)] w-full min-w-0 overflow-hidden md:p-2">
           <div className="flex h-full w-full flex-col overflow-hidden bg-white md:rounded-xl md:border">
             <AdminHeader newUsers={newUsers} />
             <main
