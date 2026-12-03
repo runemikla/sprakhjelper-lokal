@@ -24,6 +24,13 @@ export interface Endringsoppforing {
 
 export const ENDRINGSLOGG: Endringsoppforing[] = [
   {
+    dato: '2026-12-03',
+    endringer: [
+      { type: 'nytt', tekst: 'Admin → Grupper: oversikt over alle grupper, med lærer, kode, antall medlemmer og hvor mange ordlister og snakkeboter som er delt med gruppen. Søk på gruppenavn, kode eller lærer.' },
+      { type: 'nytt', tekst: 'Admin → Grupper: åpne en gruppe for å se medlemmene. Administrator kan søke opp personer som har konto og legge dem rett inn i gruppen, uten kode, og fjerne medlemmer igjen.' },
+    ],
+  },
+  {
     dato: '2026-11-28',
     endringer: [
       { type: 'nytt', tekst: 'Snakkebot: administrator kan laste opp ferdige snakkeboter som JSON-filer, mange på én gang. Hver fil blir en ny snakkebot med egen kode. Før opplastingen ser du hvilke filer som er i orden og hva som er feil i de andre. Siden har en eksempelfil som viser formatet.' },

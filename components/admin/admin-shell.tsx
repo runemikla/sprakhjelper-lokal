@@ -12,6 +12,7 @@ import {
   Gauge,
   LogOut,
   Users,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import { logout } from '@/app/auth/actions'
@@ -63,6 +64,7 @@ export const ADMIN_NAV: { title: string; items: NavItem[] }[] = [
     items: [
       { href: '/admin/forbruk', label: 'Forbruk', icon: Gauge },
       { href: USERS_HREF, label: 'Brukere', icon: Users },
+      { href: '/admin/grupper', label: 'Grupper', icon: UsersRound },
     ],
   },
   {
